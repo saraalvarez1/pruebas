@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOOKBOX | Recomendaciones premium</title>
+  <style>
+    :root {
+      --bg-0: #07050d;
+      --bg-1: #10091c;
+      --bg-2: #1d1036;
+      --panel: rgba(23, 18, 37, 0.68);
+      --panel-strong: rgba(15, 11, 27, 0.85);
+      --text: #f6f3ff;
+      --muted: #b8accf;
+      --accent: #b57dff;
+      --accent-2: #8a5cff;
+      --border: rgba(202, 176, 255, 0.22);
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1000px 560px at 80% -10%, rgba(118, 65, 226, 0.25) 0%, transparent 55%),
+        radial-gradient(800px 500px at 0% 25%, rgba(92, 45, 172, 0.28) 0%, transparent 58%),
+        linear-gradient(145deg, var(--bg-0) 0%, var(--bg-1) 45%, var(--bg-2) 100%);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .container {
+      width: min(1200px, 92vw);
+      margin: 0 auto;
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: rgba(9, 6, 16, 0.6);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+    }
+
+    .header-inner {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      letter-spacing: 0.18em;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #ddd5ef;
+      font-weight: 500;
+      transition: color .2s ease;
+    }
+
+    nav a:hover { color: var(--text); }
+
+    main {
+      padding: 110px 0 52px;
+    }
+
+    .hero {
+      padding: 28px 0 20px;
+      max-width: 860px;
+    }
+
+    .kicker {
+      color: #d6c3ff;
+      font-size: .84rem;
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 6vw, 3.9rem);
+      line-height: 1.06;
+      margin: 0 0 18px;
+      text-wrap: balance;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(1rem, 1.8vw, 1.17rem);
+    }
+
+    .carousel-section { margin-top: 34px; }
+
+    .section-title {
+      margin: 0 0 16px;
+      font-size: clamp(1.25rem, 2.1vw, 1.6rem);
+      font-weight: 700;
+    }
+
+    .carousel {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(150px, 190px));
+      gap: 16px;
+      overflow-x: auto;
+      padding: 8px 4px 14px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(181, 125, 255, 0.6) rgba(255, 255, 255, 0.08);
+    }
+
+    .carousel::-webkit-scrollbar { height: 8px; }
+    .carousel::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+    }
+    .carousel::-webkit-scrollbar-thumb {
+      background: linear-gradient(90deg, #9d70ff, #c29aff);
+      border-radius: 999px;
+    }
+
+    .book-card {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #120f1f;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform .28s ease, box-shadow .28s ease, filter .28s ease;
+      cursor: pointer;
+      isolation: isolate;
+    }
+
+    .book-card::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 45%;
+      background: linear-gradient(to top, rgba(0, 0, 0, .82), rgba(0, 0, 0, 0));
+      z-index: 1;
+    }
+
+    .book-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 26px 45px rgba(0, 0, 0, .58), 0 0 0 1px rgba(191, 151, 255, .3);
+      filter: saturate(1.05);
+    }
+
+    .book-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.02);
+      transition: transform .3s ease;
+    }
+
+    .book-card:hover img { transform: scale(1.08); }
+
+    .book-title {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 12px;
+      z-index: 2;
+      font-weight: 650;
+      font-size: .92rem;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 24px;
+      margin-top: 34px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      padding: clamp(18px, 3vw, 30px);
+    }
+
+    .panel h2 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+    }
+
+    .panel p.lead {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: .98rem;
+    }
+
+    form { display: grid; gap: 14px; }
+
+    .field { display: grid; gap: 8px; }
+
+    label {
+      font-size: .92rem;
+      color: #ddd4f4;
+      font-weight: 550;
+    }
+
+    input[type="text"],
+    select,
+    .multi-trigger {
+      width: 100%;
+      border: 1px solid rgba(215, 194, 255, .22);
+      background: rgba(17, 12, 31, .9);
+      color: var(--text);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: .95rem;
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    input::placeholder { color: #978db0; }
+
+    input:focus, select:focus, .multi-trigger:focus-visible {
+      border-color: rgba(198, 151, 255, .85);
+      box-shadow: 0 0 0 3px rgba(174, 118, 255, .2);
+    }
+
+    .multiselect {
+      position: relative;
+    }
+
+    .multi-trigger {
+      text-align: left;
+      cursor: pointer;
+      position: relative;
+      padding-right: 42px;
+    }
+
+    .multi-trigger::after {
+      content: "▾";
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #d2bcff;
+      pointer-events: none;
+    }
+
+    .multi-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: var(--panel-strong);
+      border: 1px solid rgba(196, 164, 255, .32);
+      border-radius: 14px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, .5);
+      padding: 8px;
+      display: none;
+      z-index: 8;
+    }
+
+    .multi-menu.open { display: block; }
+
+    .multi-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 9px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .multi-option:hover { background: rgba(255, 255, 255, .06); }
+
+    .multi-option input { accent-color: var(--accent); }
+
+    .cta {
+      margin-top: 6px;
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: .98rem;
+      font-weight: 700;
+      color: #170f2b;
+      background: linear-gradient(90deg, #cfa9ff 0%, #9f70ff 45%, #8e5eff 100%);
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(134, 82, 230, .35);
+      transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+
+    .cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 28px rgba(134, 82, 230, .45);
+      filter: brightness(1.04);
+    }
+
+    .result {
+      margin-top: 10px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 7, 15, 0.55);
+      border: 1px solid rgba(203, 177, 255, .2);
+      padding: 13px 14px;
+      color: #efe7ff;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+    }
+
+    .side-panel {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(620px 260px at 80% 20%, rgba(173, 119, 255, .16), transparent 65%),
+        linear-gradient(160deg, rgba(26, 18, 43, .92), rgba(15, 11, 28, .9));
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .badge {
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: rgba(173, 123, 255, .14);
+      border: 1px solid rgba(199, 166, 255, .3);
+      color: #ebdfff;
+      font-size: .84rem;
+      font-weight: 600;
+    }
+
+    .tagline {
+      margin-top: 24px;
+      color: #d9c7ff;
+      font-size: 1.03rem;
+      letter-spacing: .03em;
+      font-weight: 550;
+    }
+
+    @media (max-width: 920px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .hero { max-width: 100%; }
+    }
+
+    @media (max-width: 760px) {
+      nav { display: none; }
+      .header-inner { height: 66px; }
+      main { padding-top: 94px; }
+      .carousel { grid-template-columns: repeat(8, minmax(130px, 150px)); }
+      .hero p { font-size: .98rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand">BOOKBOX</div>
+      <nav aria-label="Navegación principal">
+        <ul>
+          <li><a href="#">Series</a></li>
+          <li><a href="#">Películas</a></li>
+          <li><a href="#">Mi lista</a></li>
+          <li><a href="#">Recomendaciones</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="kicker">Experiencia premium</div>
+      <h1>Descubre libros con vibra de plataforma streaming.</h1>
+      <p>Un diseño oscuro, elegante y cinematográfico para encontrar tu próxima lectura según tus gustos, idioma y temas favoritos.</p>
+    </section>
+
+    <section class="carousel-section">
+      <h2 class="section-title">Tendencias ahora</h2>
+      <div class="carousel" aria-label="Carrusel de libros en tendencia">
+        <article class="book-card"><img src="/mnt/data/f68965cd-eb5a-4c78-9169-95cd89c3c0a8.png" alt="Portada Duro de pelar" /><div class="book-title">Duro de pelar</div></article>
+        <article class="book-card"><img src="/mnt/data/565693f2-3a69-4ca0-a2e9-2eabdeacb5f3.png" alt="Portada El novio" /><div class="book-title">El novio</div></article>
+        <article class="book-card"><img src="/mnt/data/f99e3371-d3ab-476f-a0f5-0b02bb8d7313.png" alt="Portada La canguro" /><div class="book-title">La canguro</div></article>
+        <article class="book-card"><img src="/mnt/data/6be4aba1-c740-4ed9-9b76-2c19d293e19c.png" alt="Portada El correo del crepúsculo" /><div class="book-title">El correo del crepúsculo</div></article>
+        <article class="book-card"><img src="/mnt/data/565693f2-3a69-4ca0-a2e9-2eabdeacb5f3.png" alt="Portada El novio (edición especial)" /><div class="book-title">El novio</div></article>
+        <article class="book-card"><img src="/mnt/data/f68965cd-eb5a-4c78-9169-95cd89c3c0a8.png" alt="Portada Duro de pelar (edición especial)" /><div class="book-title">Duro de pelar</div></article>
+        <article class="book-card"><img src="/mnt/data/6be4aba1-c740-4ed9-9b76-2c19d293e19c.png" alt="Portada El correo del crepúsculo (edición especial)" /><div class="book-title">El correo del crepúsculo</div></article>
+        <article class="book-card"><img src="/mnt/data/f99e3371-d3ab-476f-a0f5-0b02bb8d7313.png" alt="Portada La canguro (edición especial)" /><div class="book-title">La canguro</div></article>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <article class="panel">
+        <h2>Configura tu sesión lectora</h2>
+        <p class="lead">Selecciona géneros, idioma y preferencias para lanzar una recomendación con estética oscura y premium.</p>
+
+        <form id="bookForm">
+          <div class="field">
+            <label for="genreTrigger">Géneros que te gustan</label>
+            <div class="multiselect" id="genreSelect">
+              <button type="button" id="genreTrigger" class="multi-trigger" aria-expanded="false">Selecciona uno o varios géneros</button>
+              <div id="genreMenu" class="multi-menu" role="menu" aria-label="Seleccionar géneros">
+                <label class="multi-option"><input type="checkbox" value="fantasia" /> Fantasía</label>
+                <label class="multi-option"><input type="checkbox" value="ciencia ficcion" /> Ciencia ficción</label>
+                <label class="multi-option"><input type="checkbox" value="misterio" /> Misterio</label>
+                <label class="multi-option"><input type="checkbox" value="romance" /> Romance</label>
+                <label class="multi-option"><input type="checkbox" value="aventura" /> Aventura</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="autor">Autor favorito</label>
+            <input id="autor" type="text" placeholder="ej: Tolkien" />
+          </div>
+
+          <div class="field">
+            <label for="idioma">Idioma</label>
+            <select id="idioma">
+              <option>Español</option>
+              <option>Inglés</option>
+              <option>Francés</option>
+              <option>Alemán</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="temas">Temas que te interesan</label>
+            <input id="temas" type="text" placeholder="IA, viajes en el tiempo, filosofía..." />
+          </div>
+
+          <div class="field">
+            <label for="longitud">Longitud del libro</label>
+            <select id="longitud">
+              <option>Corto</option>
+              <option>Medio</option>
+              <option>Largo</option>
+            </select>
+          </div>
+
+          <button class="cta" type="submit">Buscar recomendación</button>
+          <div class="result" id="resultBox">Aquí aparecerá tu recomendación personalizada.</div>
+        </form>
+      </article>
+
+      <aside class="panel side-panel">
+        <div>
+          <h2>Tu próximo libro merece trailer.</h2>
+          <p class="lead">Sombras profundas, reflejos violetas, contrastes suaves y una composición envolvente para que la recomendación se sienta como el estreno de tu próxima obsesión literaria.</p>
+          <div class="badges">
+            <span class="badge">Dark Mode</span>
+            <span class="badge">Cinemático</span>
+            <span class="badge">Premium</span>
+            <span class="badge">Streaming</span>
+          </div>
+        </div>
+        <p class="tagline">Explora. Elige. Dale al play.</p>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const genreSelect = document.getElementById('genreSelect');
+    const genreTrigger = document.getElementById('genreTrigger');
+    const genreMenu = document.getElementById('genreMenu');
+    const checkboxes = Array.from(genreMenu.querySelectorAll('input[type="checkbox"]'));
+    const form = document.getElementById('bookForm');
+    const resultBox = document.getElementById('resultBox');
+    const idiomaSelect = document.getElementById('idioma');
+
+    const genreLabels = {
+      fantasia: 'Fantasía',
+      'ciencia ficcion': 'Ciencia ficción',
+      misterio: 'Misterio',
+      romance: 'Romance',
+      aventura: 'Aventura'
+    };
+
+    function selectedGenres() {
+      return checkboxes.filter(cb => cb.checked).map(cb => cb.value);
+    }
+
+    function updateGenreTriggerText() {
+      const values = selectedGenres();
+      if (!values.length) {
+        genreTrigger.textContent = 'Selecciona uno o varios géneros';
+        return;
+      }
+      const names = values.map(v => genreLabels[v] || v);
+      genreTrigger.textContent = names.join(', ');
+    }
+
+    function openMenu() {
+      genreMenu.classList.add('open');
+      genreTrigger.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeMenu() {
+      genreMenu.classList.remove('open');
+      genreTrigger.setAttribute('aria-expanded', 'false');
+    }
+
+    genreTrigger.addEventListener('click', () => {
+      const isOpen = genreMenu.classList.contains('open');
+      isOpen ? closeMenu() : openMenu();
+    });
+
+    checkboxes.forEach(cb => cb.addEventListener('change', updateGenreTriggerText));
+
+    document.addEventListener('click', (event) => {
+      if (!genreSelect.contains(event.target)) {
+        closeMenu();
+      }
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const genres = selectedGenres();
+      let recommendation = 'Te recomendamos: 1984 — George Orwell';
+
+      if (genres.includes('fantasia')) {
+        recommendation = 'Te recomendamos: El nombre del viento — Patrick Rothfuss';
+      } else if (genres.includes('ciencia ficcion')) {
+        recommendation = 'Te recomendamos: Dune — Frank Herbert';
+      } else if (genres.includes('misterio')) {
+        recommendation = 'Te recomendamos: El código Da Vinci — Dan Brown';
+      } else if (genres.includes('romance')) {
+        recommendation = 'Te recomendamos: Orgullo y prejuicio — Jane Austen';
+      }
+
+      const idioma = idiomaSelect.value;
+      if (idioma === 'Inglés') recommendation += ' (versión en inglés)';
+      if (idioma === 'Francés') recommendation += ' (version française)';
+      if (idioma === 'Alemán') recommendation += ' (deutsche Version)';
+
+      resultBox.textContent = recommendation;
+    });
+  </script>
+</body>
+</html>
